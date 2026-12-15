@@ -2,9 +2,9 @@ package frc.robot;
 
 
 import com.spikes2212.util.controllers.PlaystationControllerWrapper;
-import edu.wpi.first.wpilibj.DataLogManager;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import frc.robot.swerve.Swerve;
+import frc.robot.swerve.SwerveSubsystem;
 
 public class OI {
 
@@ -12,7 +12,7 @@ public class OI {
 
     public OI() {
         playstation = new PlaystationControllerWrapper(0);
-        playstation.getCircleButton().onTrue(new InstantCommand(() -> Swerve.getInstance().resetFieldRelativity()));
+        playstation.getCircleButton().onTrue(new InstantCommand(() -> SwerveSubsystem.getInstance().resetOdometry(Pose2d.kZero)));
     }
 
     public double getRightX() {

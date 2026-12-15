@@ -4,26 +4,26 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import frc.robot.swerve.Swerve;
-import frc.robot.swerve.SwerveConstants;
+import frc.robot.swerve.SwerveSubsystem;
 import frc.robot.vision.Vision;
+import swervelib.SwerveInputStream;
 
 public class Robot extends TimedRobot {
 
-    private final Swerve swerve;
+    private final SwerveSubsystem swerve;
     private final Vision vision;
 
     public Robot() {
-        swerve = Swerve.getInstance();
+        swerve = SwerveSubsystem.getInstance();
         vision = Vision.getInstance();
     }
 
     @Override
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
-        SwerveConstants.updateNamespace();
     }
 
     @Override
@@ -55,13 +55,18 @@ public class Robot extends TimedRobot {
     @Override
     public void teleopInit() {
         OI oi = new OI();
-        swerve.resetRelativeEncoders();
-        swerve.resetFieldRelativity();
-        swerve.setDefaultCommand(swerve.driveWithController(
-                oi::getLeftX,
-                oi::getLeftY,
-                oi::getRightX, true, 1
-        ));
+//        swerve.resetRelativeEncoders();
+        swerve.resetOdometry(Pose2d.kZero);
+        SwerveInputStream driveAngularVelocity = SwerveInputStream.of(
+                        swerve.getSwerveDrive(),
+                        oi::getLeftY,
+                        oi::getLeftX
+                )
+                .withControllerRotationAxis(oi::getRightX)
+                .deadband(0.1)
+                .scaleTranslation(0.8)
+                .scaleRotation(0.8);
+        swerve.setDefaultCommand(swerve.driveFieldOriented(driveAngularVelocity));
     }
 
     @Override
