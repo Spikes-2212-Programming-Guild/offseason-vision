@@ -13,6 +13,8 @@ public class OI {
     public OI() {
         playstation = new PlaystationControllerWrapper(0);
         playstation.getCircleButton().onTrue(new InstantCommand(() -> SwerveSubsystem.getInstance().resetOdometry(Pose2d.kZero)));
+        playstation.getSquareButton().onTrue(new InstantCommand(() -> SwerveSubsystem.getInstance().zeroGyro()));
+        playstation.getCrossButton().whileTrue(new InstantCommand(() -> SwerveSubsystem.getInstance().lock()));
     }
 
     public double getRightX() {

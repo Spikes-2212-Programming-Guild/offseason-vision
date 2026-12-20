@@ -4,6 +4,7 @@ import com.spikes2212.dashboard.RootNamespace;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.swerve.SwerveSubsystem;
 import limelight.Limelight;
 import limelight.networktables.*;
 import limelight.results.RawFiducial;
@@ -32,6 +33,8 @@ public class Vision extends SubsystemBase {
         this.limelight = new Limelight(VisionConstants.LIMELIGHT_NAME);
         this.poseEstimator = limelight.createPoseEstimator(LimelightPoseEstimator.EstimationMode.MEGATAG2);
         this.namespace = new RootNamespace(VisionConstants.NAMESPACE_NAME);
+
+
         configureLimelight(limelight);
         configureDashboard();
     }

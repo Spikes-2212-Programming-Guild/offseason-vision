@@ -24,17 +24,20 @@ public class Robot extends TimedRobot {
     @Override
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
+        SwerveSubsystem.getInstance().updateVision();
     }
 
     @Override
     public void disabledInit() {
         CommandScheduler.getInstance().cancelAll();
         vision.setThrottle(true);
+        SwerveSubsystem.getInstance().setIdleMode(false);
     }
 
     @Override
     public void disabledExit() {
         vision.setThrottle(false);
+        SwerveSubsystem.getInstance().setIdleMode(true);
     }
 
     @Override
@@ -55,8 +58,6 @@ public class Robot extends TimedRobot {
     @Override
     public void teleopInit() {
         OI oi = new OI();
-//        swerve.resetRelativeEncoders();
-        swerve.resetOdometry(Pose2d.kZero);
         SwerveInputStream driveAngularVelocity = SwerveInputStream.of(
                         swerve.getSwerveDrive(),
                         oi::getLeftY,

@@ -10,13 +10,17 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.vision.Vision;
+import frc.robot.vision.VisionMeasurement;
 import swervelib.SwerveController;
 import swervelib.SwerveDrive;
 import swervelib.SwerveInputStream;
+import swervelib.SwerveModule;
 import swervelib.math.SwerveMath;
 import swervelib.parser.SwerveDriveConfiguration;
 import swervelib.parser.SwerveParser;
@@ -25,6 +29,7 @@ import swervelib.telemetry.SwerveDriveTelemetry.TelemetryVerbosity;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.DoubleSupplier;
 
 public class SwerveSubsystem extends SubsystemBase {
@@ -32,6 +37,7 @@ public class SwerveSubsystem extends SubsystemBase {
     private final SwerveDrive swerveDrive;
 
     private static SwerveSubsystem instance;
+
 
     public static SwerveSubsystem getInstance() {
         if (instance == null) {
@@ -57,7 +63,7 @@ public class SwerveSubsystem extends SubsystemBase {
                 0.1); //Correct for skew that gets worse as angular velocity increases. Start with a coefficient of 0.1.
         swerveDrive.setModuleEncoderAutoSynchronize(false,
                 1); // Enable if you want to resynchronize your absolute encoders and motor encoders periodically when they are not moving.
-         swerveDrive.pushOffsetsToEncoders();
+        swerveDrive.pushOffsetsToEncoders();
     }
 
     public Command centerModulesCommand() {
@@ -110,9 +116,9 @@ public class SwerveSubsystem extends SubsystemBase {
      */
     public void drive(Translation2d translation, double rotation, boolean fieldRelative) {
         swerveDrive.drive(translation,
-            rotation,
-            fieldRelative,
-            false); // Open loop is disabled since it shouldn't be used most of the time.
+                rotation,
+                fieldRelative,
+                false); // Open loop is disabled since it shouldn't be used most of the time.
     }
 
     public void driveFieldOriented(ChassisSpeeds velocity) {
@@ -184,8 +190,12 @@ public class SwerveSubsystem extends SubsystemBase {
         }
     }
 
-    public void setMotorIdleMode(boolean brake) {
+    public void setIdleMode(boolean brake) {
         swerveDrive.setMotorIdleMode(brake);
+
+        for (SwerveModule module : swerveDrive.getModules()) {
+            module.getAngleMotor().setMotorBrake(brake);
+        }
     }
 
     /**
@@ -216,6 +226,26 @@ public class SwerveSubsystem extends SubsystemBase {
 
     public void lock() {
         swerveDrive.lockPose();
+    }
+
+    public void updateVision() {
+        double yaw = getSwerveDrive().getGyro().getRotation3d().getAngle();
+        DataLogManager.log(String.valueOf(Math.toDegrees(yaw)));
+        Vision.getInstance().updateYaw(
+               yaw
+        );
+        Optional<VisionMeasurement> optional = Vision.getInstance().getVisionMeasurement();
+        if (optional.isPresent()) {
+            addVisionMeasurement(optional.get());
+        }
+    }
+
+    public void addVisionMeasurement(VisionMeasurement visionMeasurement) {
+        swerveDrive.addVisionMeasurement(
+                visionMeasurement.poseEstimate().pose.toPose2d(),
+                visionMeasurement.poseEstimate().timestampSeconds,
+                visionMeasurement.standardDeviations().toMatrix()
+        );
     }
 
     public SwerveDrive getSwerveDrive() {
