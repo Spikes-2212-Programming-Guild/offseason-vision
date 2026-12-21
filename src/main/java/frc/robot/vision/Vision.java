@@ -1,11 +1,15 @@
 package frc.robot.vision;
 
 import com.spikes2212.dashboard.RootNamespace;
-import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import limelight.Limelight;
-import limelight.networktables.*;
+import limelight.networktables.AngularVelocity3d;
+import limelight.networktables.LimelightPoseEstimator;
+import limelight.networktables.Orientation3d;
+import limelight.networktables.PoseEstimate;
 import limelight.results.RawFiducial;
 
 import java.util.Optional;
@@ -17,7 +21,6 @@ public class Vision extends SubsystemBase {
     private final RootNamespace namespace;
     private final Limelight limelight;
     private final LimelightPoseEstimator poseEstimator;
-    private Pose3d robotPose = new Pose3d();
 
     private static Vision instance;
 
@@ -38,7 +41,6 @@ public class Vision extends SubsystemBase {
 
     private void configureLimelight(Limelight limelight) {
         limelight.getSettings()
-                .withLimelightLEDMode(LimelightSettings.LEDMode.PipelineControl)
                 .withCameraOffset(VisionConstants.CAMERA_OFFSET)
                 .save();
     }
@@ -46,12 +48,7 @@ public class Vision extends SubsystemBase {
     public void configureDashboard() {
         namespace.publishDouble("tag id", this::getCurrentTagId);
         namespace.publishDouble("temperature", this::getTemperature);
-        namespace.publishDouble("horizontal offset", this::getHorizontalOffset);
         namespace.publishBoolean("seeing target", this::seeingTarget);
-        namespace.publishDouble("vertical offset", this::getVerticalOffset);
-        namespace.publishDouble("x", () -> robotPose.getX());
-        namespace.publishDouble("y", () -> robotPose.getY());
-        namespace.publishDouble("z", () -> robotPose.getZ());
     }
 
     public boolean seeingTarget() {
@@ -103,35 +100,29 @@ public class Vision extends SubsystemBase {
         PoseEstimate poseEstimate = optional.get();
         if (!isMeasurementAccurate(poseEstimate)) return Optional.empty();
 
-        double standardDeviations = calculateStandardDeviation(
-                2, poseEstimate.avgTagDist, poseEstimate.tagCount
-        );
+        double standardDeviations =
+                calculateStandardDeviation(2, poseEstimate.avgTagDist, poseEstimate.tagCount);
 
         return Optional.of(new VisionMeasurement(poseEstimate,
-                new StandardDeviations(standardDeviations, standardDeviations, standardDeviations))
-        );
+                new StandardDeviations(standardDeviations, standardDeviations, standardDeviations)));
     }
 
-    private double calculateStandardDeviation(double exponent, double distance, int numberOfVisibleTags) {
-        return exponent * (distance * distance) / (numberOfVisibleTags * numberOfVisibleTags);
-    }
-
-    private boolean isMeasurementAccurate(PoseEstimate poseEstimate) {
-        return poseEstimate.avgTagDist < 4 && poseEstimate.tagCount > 0 && poseEstimate.getMinTagAmbiguity() < 0.3;
-    }
-
-    public void updateYaw(double yaw) {
-        limelight.getSettings().withRobotOrientation(new Orientation3d(
-                new Rotation3d(0, 0, yaw),
-                new AngularVelocity3d(
-                        DegreesPerSecond.of(0),
-                        DegreesPerSecond.of(0),
-                        DegreesPerSecond.of(0)))
+    public void setRobotYaw(Rotation2d rotation2d, AngularVelocity yawVelocity) {
+        limelight.getSettings().withRobotOrientation(new Orientation3d(new Rotation3d(rotation2d),
+                new AngularVelocity3d(DegreesPerSecond.zero(), DegreesPerSecond.zero(), yawVelocity))
         ).save();
     }
 
     @Override
     public void periodic() {
         namespace.update();
+    }
+
+    private static double calculateStandardDeviation(double exponent, double distance, int numberOfVisibleTags) {
+        return exponent * (distance * distance) / (numberOfVisibleTags * numberOfVisibleTags);
+    }
+
+    private static boolean isMeasurementAccurate(PoseEstimate poseEstimate) {
+        return poseEstimate.avgTagDist < 4 && poseEstimate.tagCount > 0 && poseEstimate.getMinTagAmbiguity() < 0.3;
     }
 }

@@ -4,21 +4,25 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import frc.robot.swerve.SwerveSubsystem;
+import frc.robot.swerve.Drivetrain;
 import frc.robot.vision.Vision;
-import swervelib.SwerveInputStream;
 
 public class Robot extends TimedRobot {
 
-    private final SwerveSubsystem swerve;
+    private final Drivetrain swerve;
     private final Vision vision;
+    private final OI oi;
 
     public Robot() {
-        swerve = SwerveSubsystem.getInstance();
+        swerve = Drivetrain.getInstance();
         vision = Vision.getInstance();
+
+        DataLogManager.start();
+        DataLogManager.logNetworkTables(false);
+        oi = new OI();
     }
 
     @Override
@@ -30,11 +34,13 @@ public class Robot extends TimedRobot {
     public void disabledInit() {
         CommandScheduler.getInstance().cancelAll();
         vision.setThrottle(true);
+        swerve.setBrakeMode(false);
     }
 
     @Override
     public void disabledExit() {
         vision.setThrottle(false);
+        swerve.setBrakeMode(true);
     }
 
     @Override
@@ -54,19 +60,7 @@ public class Robot extends TimedRobot {
 
     @Override
     public void teleopInit() {
-        OI oi = new OI();
-//        swerve.resetRelativeEncoders();
-        swerve.resetOdometry(Pose2d.kZero);
-        SwerveInputStream driveAngularVelocity = SwerveInputStream.of(
-                        swerve.getSwerveDrive(),
-                        oi::getLeftY,
-                        oi::getLeftX
-                )
-                .withControllerRotationAxis(oi::getRightX)
-                .deadband(0.1)
-                .scaleTranslation(0.8)
-                .scaleRotation(0.8);
-        swerve.setDefaultCommand(swerve.driveFieldOriented(driveAngularVelocity));
+
     }
 
     @Override
