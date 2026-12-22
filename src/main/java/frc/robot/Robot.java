@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import com.spikes2212.dashboard.RootNamespace;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -14,11 +15,14 @@ public class Robot extends TimedRobot {
 
     private final Drivetrain swerve;
     private final Vision vision;
+    private final AutonomousContainer container;
     private final OI oi;
+
 
     public Robot() {
         swerve = Drivetrain.getInstance();
         vision = Vision.getInstance();
+        container = new AutonomousContainer(swerve);
 
         DataLogManager.start();
         DataLogManager.logNetworkTables(false);
@@ -28,6 +32,7 @@ public class Robot extends TimedRobot {
     @Override
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
+        container.updateNamespace();
     }
 
     @Override

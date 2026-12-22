@@ -56,12 +56,12 @@ public class Drivetrain extends SubsystemBase {
         }
         swerveDrive.setGyroOffset(new Rotation3d(Units.Degree.of(0),
                 Units.Degree.of(0), Units.Degree.of(180)));
-        swerveDrive.setHeadingCorrection(true);
+        swerveDrive.setHeadingCorrection(false);
         swerveDrive.setCosineCompensator(true);
-        swerveDrive.setAngularVelocityCompensation(true, true, 0.1);
+        swerveDrive.setAngularVelocityCompensation(false, false, 0.1);
         swerveDrive.setModuleEncoderAutoSynchronize(false,
                 1); // Enable if you want to resynchronize your absolute encoders and motor encoders periodically when they are not moving.
-//        setupHighRateOdometry();
+        setupHighRateOdometry();
     }
 
     private void setupHighRateOdometry() {
@@ -120,7 +120,7 @@ public class Drivetrain extends SubsystemBase {
         return new InstantCommand(swerveDrive::zeroGyro);
     }
 
-    public static boolean isRedAlliance() {
+    public static boolean shouldFlipPath() {
         var alliance = DriverStation.getAlliance();
         return alliance.filter(value -> value == DriverStation.Alliance.Red).isPresent();
     }
