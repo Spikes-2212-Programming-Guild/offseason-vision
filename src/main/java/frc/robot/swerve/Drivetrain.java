@@ -56,7 +56,7 @@ public class Drivetrain extends SubsystemBase {
         }
         swerveDrive.setGyroOffset(new Rotation3d(Units.Degree.of(0),
                 Units.Degree.of(0), Units.Degree.of(180)));
-        swerveDrive.setHeadingCorrection(false);
+        swerveDrive.setHeadingCorrection(true);
         swerveDrive.setCosineCompensator(true);
         swerveDrive.setAngularVelocityCompensation(true, true, 0.1);
         swerveDrive.setModuleEncoderAutoSynchronize(false,
@@ -79,10 +79,6 @@ public class Drivetrain extends SubsystemBase {
         }).finallyDo(() ->
                 swerveDrive.drive(new Translation2d(0, 0), 0, false, false)
         );
-    }
-
-    public SwerveInputStream getAngularVelocityStream(DoubleSupplier x, DoubleSupplier y, DoubleSupplier rot) {
-        return SwerveInputStream.of(swerveDrive, x, y).withControllerRotationAxis(rot);
     }
 
     public Command driveCommand(DoubleSupplier translationX, DoubleSupplier translationY, DoubleSupplier angularRotationX) {
@@ -126,13 +122,13 @@ public class Drivetrain extends SubsystemBase {
 
     public static boolean isRedAlliance() {
         var alliance = DriverStation.getAlliance();
-        return alliance.isPresent() ? alliance.get() == DriverStation.Alliance.Red : false;
+        return alliance.filter(value -> value == DriverStation.Alliance.Red).isPresent();
     }
 
     public void setBrakeMode(boolean brake) {
-        swerveDrive.setMotorIdleMode(brake);
         for (SwerveModule swerveModule : swerveDrive.getModules()) {
             swerveModule.getAngleMotor().setMotorBrake(brake);
+            swerveModule.getDriveMotor().setMotorBrake(brake);
         }
     }
 
