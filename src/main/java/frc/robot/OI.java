@@ -1,6 +1,7 @@
 package frc.robot;
 
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandPS4Controller;
 import frc.robot.swerve.Drivetrain;
@@ -20,5 +21,8 @@ public class OI {
     public OI() {
         swerve.setDefaultCommand(swerve.driveFieldOriented(driveStream));
         driverPS.circle().onTrue(swerve.zeroGyro());
+        driverPS.cross().onTrue(new InstantCommand(
+                () -> swerve.resetOdometry(Pose2d.kZero)
+        ));
     }
 }
