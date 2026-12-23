@@ -3,7 +3,7 @@
     "front": 10.8267717,
     "left": -10.8267717
   },
-  "absoluteEncoderOffset": -29,
+  "absoluteEncoderOffset": -28.84,
   "drive": {
     "type": "krakenx60",
     "id": 4,

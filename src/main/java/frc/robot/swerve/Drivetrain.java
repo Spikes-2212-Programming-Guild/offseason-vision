@@ -61,7 +61,17 @@ public class Drivetrain extends SubsystemBase {
         swerveDrive.setAngularVelocityCompensation(false, false, 0.1);
         swerveDrive.setModuleEncoderAutoSynchronize(false,
                 1); // Enable if you want to resynchronize your absolute encoders and motor encoders periodically when they are not moving.
-        setupHighRateOdometry();
+//        setupHighRateOdometry();
+        setupVoltageCompensation();
+        // TODO - add a method to reset all motors and sensors on startup
+        // TODO - tune the angle pidf
+    }
+
+    private void setupVoltageCompensation() {
+        for (SwerveModule module : swerveDrive.getModules()) {
+            module.getDriveMotor().setVoltageCompensation(12);
+            module.getAngleMotor().setVoltageCompensation(12);
+        }
     }
 
     private void setupHighRateOdometry() {
