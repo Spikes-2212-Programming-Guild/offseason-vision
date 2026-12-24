@@ -24,6 +24,7 @@ public class OI {
         driverPS.cross().onTrue(new InstantCommand(
                 () -> swerve.resetOdometry(Pose2d.kZero)
         ));
-        driverPS.square().onTrue(swerve.driveCommand(() ->0.1, () -> 0, () ->0).withTimeout(0.5));
+        driverPS.square().onTrue(swerve.driveCommand(() ->0.1, () -> 0, () ->0).withTimeout(1));
+        driverPS.triangle().whileTrue(swerve.angleSysIdCmd());
     }
 }

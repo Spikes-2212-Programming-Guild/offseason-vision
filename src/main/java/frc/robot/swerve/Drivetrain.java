@@ -14,11 +14,9 @@ import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.vision.Vision;
-import swervelib.SwerveController;
-import swervelib.SwerveDrive;
-import swervelib.SwerveInputStream;
-import swervelib.SwerveModule;
+import swervelib.*;
 import swervelib.math.SwerveMath;
 import swervelib.parser.SwerveDriveConfiguration;
 import swervelib.parser.SwerveParser;
@@ -89,6 +87,11 @@ public class Drivetrain extends SubsystemBase {
         }).finallyDo(() ->
                 swerveDrive.drive(new Translation2d(0, 0), 0, false, false)
         );
+    }
+
+    public Command angleSysIdCmd() {
+        var routine = SwerveDriveTest.setAngleSysIdRoutine(new SysIdRoutine.Config(), this, swerveDrive);
+        return SwerveDriveTest.generateSysIdCommand(routine, 3, 5, 3);
     }
 
     public Command driveCommand(DoubleSupplier translationX, DoubleSupplier translationY, DoubleSupplier angularRotationX) {
@@ -184,6 +187,7 @@ public class Drivetrain extends SubsystemBase {
     @Override
     public void periodic() {
         super.periodic();
+        swerveDrive.updateOdometry();
         updateVision();
     }
 }
