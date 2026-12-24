@@ -54,10 +54,10 @@ public class Drivetrain extends SubsystemBase {
         }
         swerveDrive.setGyroOffset(new Rotation3d(Units.Degree.of(0),
                 Units.Degree.of(0), Units.Degree.of(180)));
-        swerveDrive.setHeadingCorrection(false);
+        swerveDrive.setHeadingCorrection(true);
         swerveDrive.setCosineCompensator(true);
-        swerveDrive.setAngularVelocityCompensation(false, false, 0.1);
-        swerveDrive.setModuleEncoderAutoSynchronize(false,
+        swerveDrive.setAngularVelocityCompensation(true, true, 0.1);
+        swerveDrive.setModuleEncoderAutoSynchronize(true,
                 1); // Enable if you want to resynchronize your absolute encoders and motor encoders periodically when they are not moving.
 //        setupHighRateOdometry();
         setupVoltageCompensation();
