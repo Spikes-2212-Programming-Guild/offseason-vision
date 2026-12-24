@@ -42,7 +42,7 @@ public class Robot extends TimedRobot {
 
     @Override
     public void disabledExit() {
-        vision.setThrottle(false);
+//        vision.setThrottle(false); TODO - after driving turn it back on
         swerve.setBrakeMode(true);
     }
 

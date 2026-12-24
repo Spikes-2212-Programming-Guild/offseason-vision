@@ -54,10 +54,10 @@ public class Drivetrain extends SubsystemBase {
         }
         swerveDrive.setGyroOffset(new Rotation3d(Units.Degree.of(0),
                 Units.Degree.of(0), Units.Degree.of(180)));
-        swerveDrive.setHeadingCorrection(true);
+        swerveDrive.setHeadingCorrection(false);
         swerveDrive.setCosineCompensator(true);
-        swerveDrive.setAngularVelocityCompensation(true, true, 0.1);
-        swerveDrive.setModuleEncoderAutoSynchronize(true,
+        swerveDrive.setAngularVelocityCompensation(false, false, 0.1);
+        swerveDrive.setModuleEncoderAutoSynchronize(false,
                 1); // Enable if you want to resynchronize your absolute encoders and motor encoders periodically when they are not moving.
 //        setupHighRateOdometry();
         setupVoltageCompensation();
@@ -98,7 +98,7 @@ public class Drivetrain extends SubsystemBase {
         return run(() -> {
             swerveDrive.drive(SwerveMath.scaleTranslation(new Translation2d(
                             translationX.getAsDouble() * swerveDrive.getMaximumChassisVelocity(),
-                            translationY.getAsDouble() * swerveDrive.getMaximumChassisVelocity()), 0.8),
+                            translationY.getAsDouble() * swerveDrive.getMaximumChassisVelocity()), 1),
                     Math.pow(angularRotationX.getAsDouble(), 3) * swerveDrive.getMaximumChassisAngularVelocity(),
                     true,
                     false);
